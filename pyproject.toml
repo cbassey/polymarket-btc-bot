@@ -21,7 +21,7 @@ dependencies = [
 ]
 
 [project.scripts]
-bot = "polymarket_bot.cli:app"
+bot = "polymarket_bot.main:app"
 
 [dependency-groups]
 dev = [
