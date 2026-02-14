@@ -12,13 +12,33 @@ class MarketInfo:
     slug: str
 
 
+ALIASES: dict[str, list[str]] = {
+    "btc": ["btc", "bitcoin"],
+    "eth": ["eth", "ethereum"],
+    "sol": ["sol", "solana"],
+    "crypto": ["crypto", "bitcoin", "ethereum", "btc", "eth"],
+}
+
+
+def _expand_keywords(keyword: str) -> list[str]:
+    """Expand a keyword into itself + common aliases."""
+    kw = keyword.lower()
+    return ALIASES.get(kw, [kw])
+
+
 def select_best_match(markets: list[dict], keyword: str) -> MarketInfo:
     """Pick the most liquid market whose question or slug contains *keyword*."""
-    kw = keyword.lower()
+    keywords = _expand_keywords(keyword)
     matching = [
         m
         for m in markets
-        if kw in m.get("question", "").lower() or kw in m.get("slug", "").lower()
+        if m.get("tokens")  # must have tradeable tokens
+        and not m.get("closed")  # must be open
+        and m.get("active", True) is not False
+        and any(
+            k in m.get("question", "").lower() or k in m.get("slug", "").lower()
+            for k in keywords
+        )
     ]
     if not matching:
         raise ValueError(f"No active markets found matching '{keyword}'")
