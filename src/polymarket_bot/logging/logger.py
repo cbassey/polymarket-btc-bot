@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import logging
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 
@@ -11,7 +11,7 @@ def setup_logging(log_dir: str) -> Path:
     log_path = Path(log_dir)
     log_path.mkdir(parents=True, exist_ok=True)
 
-    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    ts = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
     log_file = log_path / f"bot_{ts}.log"
 
     logging.basicConfig(

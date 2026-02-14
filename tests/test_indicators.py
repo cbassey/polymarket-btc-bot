@@ -6,7 +6,6 @@ from polymarket_bot.indicators.engine import IndicatorEngine
 from polymarket_bot.indicators.microstructure import imbalance, midpoint, spread
 from polymarket_bot.indicators.momentum import compute_momentum
 
-
 # ── pure functions ─────────────────────────────────────────────────────────
 
 

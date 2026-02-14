@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 from polymarket_bot.config import Settings
 
 
-class BotState(str, Enum):
+class BotState(StrEnum):
     RUNNING = "running"
     PAUSED = "paused"
     PROFIT_REVIEW = "profit_review"

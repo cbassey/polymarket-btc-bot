@@ -1,12 +1,15 @@
 from __future__ import annotations
 
-import time
 from collections import deque
 
 from polymarket_bot.data.rest_client import OrderBookSnapshot
 from polymarket_bot.indicators.microstructure import (
     imbalance as _imbalance,
+)
+from polymarket_bot.indicators.microstructure import (
     midpoint as _midpoint,
+)
+from polymarket_bot.indicators.microstructure import (
     spread as _spread,
 )
 from polymarket_bot.indicators.momentum import compute_momentum

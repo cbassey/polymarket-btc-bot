@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from enum import Enum
+from enum import StrEnum
 
 from polymarket_bot.indicators.engine import IndicatorEngine
 
 
-class Signal(str, Enum):
+class Signal(StrEnum):
     NONE = "none"
     ENTER_LONG = "enter_long"
     EXIT = "exit"

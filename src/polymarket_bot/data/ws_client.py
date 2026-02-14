@@ -3,7 +3,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import orjson
 import websockets
@@ -96,12 +97,14 @@ class WebSocketClient:
         asks = data.get("asks", [])
 
         if bids:
-            top = bids[0] if isinstance(bids[0], dict) else {"price": bids[0][0], "size": bids[0][1]}
+            raw = bids[0]
+            top = raw if isinstance(raw, dict) else {"price": raw[0], "size": raw[1]}
             self.book.best_bid = float(top.get("price", top.get("p", 0)))
             self.book.bid_size = float(top.get("size", top.get("s", 0)))
 
         if asks:
-            top = asks[0] if isinstance(asks[0], dict) else {"price": asks[0][0], "size": asks[0][1]}
+            raw = asks[0]
+            top = raw if isinstance(raw, dict) else {"price": raw[0], "size": raw[1]}
             self.book.best_ask = float(top.get("price", top.get("p", 1)))
             self.book.ask_size = float(top.get("size", top.get("s", 0)))
 

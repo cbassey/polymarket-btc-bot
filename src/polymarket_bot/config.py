@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 from pydantic_settings import BaseSettings
 
 
-class Mode(str, Enum):
+class Mode(StrEnum):
     PAPER = "paper"
     LIVE = "live"
 

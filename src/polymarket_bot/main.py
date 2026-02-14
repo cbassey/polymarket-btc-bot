@@ -10,9 +10,8 @@ import asyncio
 import logging
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
 import orjson
 import typer
@@ -55,12 +54,12 @@ def _write_session_report(
 ) -> Path:
     out = Path(report_dir)
     out.mkdir(parents=True, exist_ok=True)
-    ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    ts = datetime.now(UTC).strftime("%Y%m%d_%H%M%S")
     path = out / f"session_{ts}.json"
     report = {
         "session": {
-            "start": datetime.fromtimestamp(start_time, tz=timezone.utc).isoformat(),
-            "end": datetime.now(timezone.utc).isoformat(),
+            "start": datetime.fromtimestamp(start_time, tz=UTC).isoformat(),
+            "end": datetime.now(UTC).isoformat(),
             "duration_s": round(time.time() - start_time, 1),
             "mode": settings.mode.value,
             "final_state": state.value,
@@ -74,7 +73,7 @@ def _write_session_report(
         "pnl": pnl.summary(price),
         "fills": [
             {
-                "ts": datetime.fromtimestamp(f.timestamp, tz=timezone.utc).isoformat(),
+                "ts": datetime.fromtimestamp(f.timestamp, tz=UTC).isoformat(),
                 "side": f.side,
                 "price": f.price,
                 "size": f.size,
@@ -151,12 +150,14 @@ class Bot:
         except Exception as exc:
             logger.warning("Could not fetch initial book: %s", exc)
 
-        console.print(f"\n[bold]Safety gates[/bold]")
+        console.print("\n[bold]Safety gates[/bold]")
         console.print(f"  Profit target  : ${self.settings.profit_target}")
         console.print(f"  Max drawdown   : ${self.settings.max_drawdown}")
         console.print(f"  Max position   : ${self.settings.max_position_size}")
         console.print(f"  Max trades/min : {self.settings.max_trades_per_min}\n")
-        console.print("[dim]Commands: pause | resume | stop | continue | report | cancel-all[/dim]\n")
+        console.print(
+            "[dim]Commands: pause | resume | stop | continue | report | cancel-all[/dim]\n"
+        )
 
         try:
             async with asyncio.TaskGroup() as tg:
@@ -186,7 +187,12 @@ class Bot:
             await self._rest.start()  # type: ignore[union-attr]
 
     def _on_book(self, book: OrderBookSnapshot) -> None:
-        rate = self._ws.message_rate if self._ws and self._ws.connected else (self._rest.message_rate if self._rest else 0.0)
+        if self._ws and self._ws.connected:
+            rate = self._ws.message_rate
+        elif self._rest:
+            rate = self._rest.message_rate
+        else:
+            rate = 0.0
         self.indicators.update(book, rate)
 
     # -- strategy loop -------------------------------------------------------
